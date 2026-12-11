@@ -109,6 +109,42 @@ administrateur. L'application ne propose pas de formulaire d'inscription.
 
 L'API vérifie le jeton Firebase et crée le compte local correspondant au premier appel.
 
+## Déploiement sur Vercel
+
+Tout tient sur Vercel, avec deux projets qui utilisent le même dépôt : un pour l'API,
+un pour l'interface. L'API est une fonction Vercel : elle ne s'endort pas, mais elle a
+besoin d'une base PostgreSQL externe. SQLite ne garde pas les données sur Vercel.
+
+### 1. Base PostgreSQL (Neon, gratuit)
+
+Créez une base sur neon.tech et copiez son adresse de connexion. Elle ressemble à
+`postgresql://utilisateur:mot_de_passe@host/base?sslmode=require`.
+
+### 2. Projet API
+
+1. Sur Vercel : **Add New → Project**, choisissez le dépôt.
+2. **Root Directory** : `backend`. Vercel détecte FastAPI grâce à `backend/index.py`.
+   Ne changez pas la commande de build ni le dossier de sortie.
+3. Ajoutez ces variables d'environnement :
+   - `DATABASE_URL` : l'adresse PostgreSQL de Neon ;
+   - `SECRET_KEY` : une longue valeur aléatoire ;
+   - `CORS_ORIGINS` : `https://votre-site.vercel.app` ;
+   - `FIREBASE_CREDENTIALS` : le contenu complet du fichier de compte de service,
+     sur une seule ligne ;
+   - `SEED_DEMO` : `false` pour ne pas créer le compte de démonstration.
+4. Déployez, puis ouvrez `https://votre-api.vercel.app/health`. La réponse doit
+   contenir `"firebase_auth": true`.
+
+### 3. Projet interface
+
+1. Sur Vercel : **Add New → Project**, choisissez le même dépôt.
+2. **Root Directory** : `web`. Vercel détecte Vite. Sortie : `dist`.
+3. Ajoutez les six variables `VITE_FIREBASE_*`, puis
+   `VITE_API_URL=https://votre-api.vercel.app/api/v1`.
+4. Déployez. Le fichier `web/vercel.json` garde les routes de l'application.
+
+Si l'adresse du site change, mettez `CORS_ORIGINS` à jour et redéployez l'API.
+
 ## Principaux points d'entrée de l'API
 
 | Méthode | Chemin | Description |

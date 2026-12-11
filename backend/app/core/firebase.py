@@ -5,6 +5,7 @@ When `FIREBASE_CREDENTIALS` points to a service account file, the API also
 accepts Firebase ID tokens sent by the web app.
 """
 
+import json
 import logging
 from functools import lru_cache
 from pathlib import Path
@@ -29,10 +30,15 @@ def _firebase_app() -> Any | None:
     try:
         if firebase_admin._apps:  # already initialized
             return firebase_admin.get_app()
-        path = Path(settings.firebase_credentials)
-        if not path.is_absolute():
-            path = BASE_DIR / path
-        cred = credentials.Certificate(str(path))
+        raw = settings.firebase_credentials.strip()
+        if raw.startswith("{"):
+            # Hosted platforms (Vercel) cannot ship the file: read the JSON itself.
+            cred = credentials.Certificate(json.loads(raw))
+        else:
+            path = Path(raw)
+            if not path.is_absolute():
+                path = BASE_DIR / path
+            cred = credentials.Certificate(str(path))
         return firebase_admin.initialize_app(cred)
     except Exception as error:  # noqa: BLE001 - startup must not crash
         logger.warning("Firebase initialization failed: %s", error)

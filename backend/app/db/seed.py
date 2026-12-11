@@ -8,6 +8,7 @@ from datetime import date, timedelta
 
 from sqlalchemy import select
 
+from app.core.config import settings
 from app.core.security import hash_password
 from app.db.session import SessionLocal
 from app.models import Event, Guest, Product, User
@@ -17,6 +18,9 @@ DEMO_PASSWORD = "demo1234"
 
 
 def seed_demo_data() -> None:
+    if not settings.seed_demo:
+        return
+
     db = SessionLocal()
     try:
         if db.scalar(select(User.id).limit(1)) is not None:

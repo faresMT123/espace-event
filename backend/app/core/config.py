@@ -32,6 +32,9 @@ class Settings:
 
     firebase_credentials: str = os.getenv("FIREBASE_CREDENTIALS", "")
 
+    # Demo account and sample data. Turn it off in production.
+    seed_demo: bool = os.getenv("SEED_DEMO", "true").strip().lower() in {"1", "true", "yes"}
+
     @property
     def is_sqlite(self) -> bool:
         return self.database_url.startswith("sqlite")
