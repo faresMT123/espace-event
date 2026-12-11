@@ -143,17 +143,7 @@ export function LoginPage() {
             </p>
           </div>
 
-          {mode === "firebase" ? (
-            <div className="mt-4 rounded-2xl border border-dashed border-slate-300 bg-white/70 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                Comptes utilisateurs
-              </p>
-              <p className="mt-1 text-sm leading-relaxed text-slate-600">
-                Les comptes se créent dans la console Firebase, onglet Authentication → Users →
-                « Add user ». Ensuite, connectez-vous ici avec cet email et ce mot de passe.
-              </p>
-            </div>
-          ) : (
+          {mode === "local" && (
             <div className="mt-4 rounded-2xl border border-dashed border-slate-300 bg-white/70 p-4">
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                 Compte de démonstration
