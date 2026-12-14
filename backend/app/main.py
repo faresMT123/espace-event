@@ -9,6 +9,7 @@ from app.api.v1.router import api_router
 from app.core.config import settings
 from app.core.firebase import is_enabled as firebase_enabled
 from app.db.base import Base
+from app.db.migrations import ensure_product_status_column
 from app.db.seed import seed_demo_data
 from app.db.session import engine
 from app import models  # noqa: F401  (register metadata before create_all)
@@ -17,6 +18,7 @@ from app import models  # noqa: F401  (register metadata before create_all)
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     Base.metadata.create_all(bind=engine)
+    ensure_product_status_column(engine)
     seed_demo_data()
     yield
 

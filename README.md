@@ -18,6 +18,7 @@ Interface web responsive (ordinateur et mobile), API FastAPI, TypeScript, Fireba
 - Barre de recherche par nom, prénom, société ou fonction.
 - Sous la liste des invités : un tableau de produits (nom, quantité, société), avec ajout,
   modification, suppression et recherche.
+- Suivre l'état des produits avec une case à cocher : **En cours** ou **Livrée**.
 - Chaque utilisateur ne voit que ses propres événements.
 
 ## Architecture

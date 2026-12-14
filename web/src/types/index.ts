@@ -55,8 +55,11 @@ export interface Product {
   name: string;
   quantity: number;
   company: string | null;
+  status: ProductStatus;
   created_at: string;
 }
+
+export type ProductStatus = "delivered" | "in_progress";
 
 export interface EventPayload {
   name: string;
@@ -79,4 +82,5 @@ export interface ProductPayload {
   name: string;
   quantity: number;
   company?: string | null;
+  status?: ProductStatus;
 }

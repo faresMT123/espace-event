@@ -1,24 +1,27 @@
 import { Pencil, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
-import type { Product } from "@/types";
+import type { Product, ProductStatus } from "@/types";
 
 interface ProductTableProps {
   products: Product[];
   onEdit: (product: Product) => void;
   onDelete: (product: Product) => void;
+  busyStatusId: string | null;
+  onStatusChange: (product: Product, status: ProductStatus) => void;
 }
 
-export function ProductTable({ products, onEdit, onDelete }: ProductTableProps) {
+export function ProductTable({ products, onEdit, onDelete, busyStatusId, onStatusChange }: ProductTableProps) {
   return (
     <>
       <div className="hidden overflow-x-auto md:block">
-        <table className="w-full min-w-[560px] border-collapse text-sm">
+        <table className="w-full min-w-[640px] border-collapse text-sm">
           <thead className="table-head">
             <tr>
               <th className="px-4 py-3 font-semibold">Produit</th>
               <th className="px-4 py-3 font-semibold">Quantité</th>
               <th className="px-4 py-3 font-semibold">Société</th>
+              <th className="px-4 py-3 font-semibold">Statut</th>
               <th className="px-4 py-3 text-right font-semibold">Actions</th>
             </tr>
           </thead>
@@ -33,6 +36,21 @@ export function ProductTable({ products, onEdit, onDelete }: ProductTableProps) 
                 </td>
                 <td className="px-4 py-3 text-slate-600">
                   {product.company ?? <span className="text-slate-300">—</span>}
+                </td>
+                <td className="px-4 py-3">
+                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-600">
+                    <input
+                      type="checkbox"
+                      checked={product.status === "delivered"}
+                      disabled={busyStatusId === product.id}
+                      aria-label={`Livrée : ${product.name}`}
+                      onChange={(event) =>
+                        onStatusChange(product, event.currentTarget.checked ? "delivered" : "in_progress")
+                      }
+                      className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+                    />
+                    {product.status === "delivered" ? "Livrée" : "En cours"}
+                  </label>
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex justify-end gap-1">
@@ -64,6 +82,19 @@ export function ProductTable({ products, onEdit, onDelete }: ProductTableProps) 
               <p className="truncate text-xs text-slate-500">
                 {product.company ?? "Société non renseignée"} · Qté {product.quantity}
               </p>
+              <label className="mt-2 inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-600">
+                <input
+                  type="checkbox"
+                  checked={product.status === "delivered"}
+                  disabled={busyStatusId === product.id}
+                  aria-label={`Livrée : ${product.name}`}
+                  onChange={(event) =>
+                    onStatusChange(product, event.currentTarget.checked ? "delivered" : "in_progress")
+                  }
+                  className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+                />
+                {product.status === "delivered" ? "Livrée" : "En cours"}
+              </label>
             </div>
             <div className="flex shrink-0 gap-0.5">
               <Button variant="ghost" size="icon" aria-label="Modifier" onClick={() => onEdit(product)}>

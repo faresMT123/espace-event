@@ -1,14 +1,18 @@
 """Product schemas."""
 
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+ProductStatusValue = Literal["delivered", "in_progress"]
 
 
 class ProductBase(BaseModel):
     name: str = Field(min_length=1, max_length=160)
     quantity: int = Field(default=1, ge=0, le=1_000_000)
     company: str | None = Field(default=None, max_length=160)
+    status: ProductStatusValue = "in_progress"
 
     @field_validator("company")
     @classmethod
@@ -26,6 +30,7 @@ class ProductUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=160)
     quantity: int | None = Field(default=None, ge=0, le=1_000_000)
     company: str | None = Field(default=None, max_length=160)
+    status: ProductStatusValue = "in_progress"
 
 
 class ProductRead(ProductBase):

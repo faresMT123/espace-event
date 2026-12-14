@@ -9,7 +9,7 @@ import { ConfirmDialog } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { api } from "@/lib/api";
-import type { Product, ProductPayload } from "@/types";
+import type { Product, ProductPayload, ProductStatus } from "@/types";
 
 interface ProductManagerProps {
   eventId: string;
@@ -33,6 +33,7 @@ export function ProductManager({ eventId, onChanged }: ProductManagerProps) {
 
   const [pendingDelete, setPendingDelete] = useState<Product | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [busyStatusId, setBusyStatusId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -97,6 +98,18 @@ export function ProductManager({ eventId, onChanged }: ProductManagerProps) {
       notify(issue instanceof Error ? issue.message : "Suppression impossible.", "error");
     } finally {
       setDeleting(false);
+    }
+  };
+
+  const changeStatus = async (product: Product, status: ProductStatus) => {
+    setBusyStatusId(product.id);
+    try {
+      const updated = await api.products.update(product.id, { status });
+      setProducts((current) => current.map((item) => (item.id === updated.id ? updated : item)));
+    } catch (issue) {
+      notify(issue instanceof Error ? issue.message : "Mise à jour du statut impossible.", "error");
+    } finally {
+      setBusyStatusId(null);
     }
   };
 
@@ -175,7 +188,13 @@ export function ProductManager({ eventId, onChanged }: ProductManagerProps) {
           }
         />
       ) : (
-        <ProductTable products={products} onEdit={openEdit} onDelete={setPendingDelete} />
+        <ProductTable
+          products={products}
+          onEdit={openEdit}
+          onDelete={setPendingDelete}
+          busyStatusId={busyStatusId}
+          onStatusChange={(product, status) => void changeStatus(product, status)}
+        />
       )}
 
       <ProductFormDialog
