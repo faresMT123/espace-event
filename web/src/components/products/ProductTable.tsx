@@ -11,6 +11,46 @@ interface ProductTableProps {
   onStatusChange: (product: Product, status: ProductStatus) => void;
 }
 
+function ProductStatusOptions({
+  product,
+  busy,
+  onChange,
+}: {
+  product: Product;
+  busy: boolean;
+  onChange: (product: Product, status: ProductStatus) => void;
+}) {
+  return (
+    <fieldset disabled={busy} className="flex flex-col gap-1">
+      <legend className="sr-only">Statut de {product.name}</legend>
+      <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-600">
+        <input
+          type="checkbox"
+          checked={product.status === "delivered"}
+          aria-label={`Livrée : ${product.name}`}
+          onChange={(event) => {
+            if (event.currentTarget.checked) onChange(product, "delivered");
+          }}
+          className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+        />
+        Livrée
+      </label>
+      <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-600">
+        <input
+          type="checkbox"
+          checked={product.status === "in_progress"}
+          aria-label={`En cours : ${product.name}`}
+          onChange={(event) => {
+            if (event.currentTarget.checked) onChange(product, "in_progress");
+          }}
+          className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+        />
+        En cours
+      </label>
+    </fieldset>
+  );
+}
+
 export function ProductTable({ products, onEdit, onDelete, busyStatusId, onStatusChange }: ProductTableProps) {
   return (
     <>
@@ -38,19 +78,11 @@ export function ProductTable({ products, onEdit, onDelete, busyStatusId, onStatu
                   {product.company ?? <span className="text-slate-300">—</span>}
                 </td>
                 <td className="px-4 py-3">
-                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-600">
-                    <input
-                      type="checkbox"
-                      checked={product.status === "delivered"}
-                      disabled={busyStatusId === product.id}
-                      aria-label={`Livrée : ${product.name}`}
-                      onChange={(event) =>
-                        onStatusChange(product, event.currentTarget.checked ? "delivered" : "in_progress")
-                      }
-                      className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
-                    />
-                    {product.status === "delivered" ? "Livrée" : "En cours"}
-                  </label>
+                  <ProductStatusOptions
+                    product={product}
+                    busy={busyStatusId === product.id}
+                    onChange={onStatusChange}
+                  />
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex justify-end gap-1">
@@ -82,19 +114,13 @@ export function ProductTable({ products, onEdit, onDelete, busyStatusId, onStatu
               <p className="truncate text-xs text-slate-500">
                 {product.company ?? "Société non renseignée"} · Qté {product.quantity}
               </p>
-              <label className="mt-2 inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-600">
-                <input
-                  type="checkbox"
-                  checked={product.status === "delivered"}
-                  disabled={busyStatusId === product.id}
-                  aria-label={`Livrée : ${product.name}`}
-                  onChange={(event) =>
-                    onStatusChange(product, event.currentTarget.checked ? "delivered" : "in_progress")
-                  }
-                  className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+              <div className="mt-2">
+                <ProductStatusOptions
+                  product={product}
+                  busy={busyStatusId === product.id}
+                  onChange={onStatusChange}
                 />
-                {product.status === "delivered" ? "Livrée" : "En cours"}
-              </label>
+              </div>
             </div>
             <div className="flex shrink-0 gap-0.5">
               <Button variant="ghost" size="icon" aria-label="Modifier" onClick={() => onEdit(product)}>
