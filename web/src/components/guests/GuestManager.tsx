@@ -1,7 +1,8 @@
-import { Plus, Search, UserPlus, Users, X } from "lucide-react";
+import { FileSpreadsheet, Plus, Search, UserPlus, Users, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import { GuestFormDialog } from "@/components/guests/GuestFormDialog";
+import { GuestImportDialog } from "@/components/guests/GuestImportDialog";
 import { GuestTable } from "@/components/guests/GuestTable";
 import { Button } from "@/components/ui/Button";
 import { EmptyState, ErrorBanner, LoadingBlock } from "@/components/ui/Feedback";
@@ -28,6 +29,7 @@ export function GuestManager({ eventId, onChanged }: GuestManagerProps) {
   const [error, setError] = useState<string | null>(null);
 
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [editing, setEditing] = useState<Guest | null>(null);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -130,10 +132,21 @@ export function GuestManager({ eventId, onChanged }: GuestManagerProps) {
             {filtered ? " trouvé(s)" : ""} · tous les champs sont facultatifs
           </p>
         </div>
-        <Button onClick={openCreate} size="sm" className="w-full sm:w-auto">
-          <UserPlus className="h-4 w-4" />
-          Ajouter un invité
-        </Button>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Button
+            variant="secondary"
+            onClick={() => setImportOpen(true)}
+            size="sm"
+            className="w-full sm:w-auto"
+          >
+            <FileSpreadsheet className="h-4 w-4" />
+            Importer Excel
+          </Button>
+          <Button onClick={openCreate} size="sm" className="w-full sm:w-auto">
+            <UserPlus className="h-4 w-4" />
+            Ajouter un invité
+          </Button>
+        </div>
       </div>
 
       <div className="border-b border-slate-100 p-4 sm:p-5">
@@ -205,6 +218,17 @@ export function GuestManager({ eventId, onChanged }: GuestManagerProps) {
         error={formError}
         onClose={() => setDialogOpen(false)}
         onSubmit={(payload) => void submit(payload)}
+      />
+
+      <GuestImportDialog
+        open={importOpen}
+        eventId={eventId}
+        onClose={() => setImportOpen(false)}
+        onImported={(count) => {
+          void load();
+          onChanged();
+          notify(`${count} réponse${count > 1 ? "s" : ""} importée${count > 1 ? "s" : ""}.`);
+        }}
       />
 
       <ConfirmDialog

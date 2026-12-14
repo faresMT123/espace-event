@@ -12,6 +12,9 @@ Interface web responsive (ordinateur et mobile), API FastAPI, TypeScript, Fireba
   Tous les champs sont facultatifs.
 - Deux cases à cocher de statut : **Présent** et **Absent**.
 - Ajouter, modifier et supprimer un invité.
+- Importer les réponses de la première feuille d'un classeur `.xlsx` (10 Mo maximum,
+  2 000 lignes maximum) ; les valeurs et colonnes d'origine restent consultables dans la fiche
+  de chaque invité importé.
 - Barre de recherche par nom, prénom, société ou fonction.
 - Sous la liste des invités : un tableau de produits (nom, quantité, société), avec ajout,
   modification, suppression et recherche.
@@ -26,7 +29,7 @@ espaceEvent/
 │   │   ├── main.py                 création de l'app, CORS, démarrage
 │   │   ├── core/                   config, sécurité (hash + jetons), Firebase
 │   │   ├── db/                     moteur, session, données de démonstration
-│   │   ├── models/                 tables SQLAlchemy (user, event, guest, product)
+│   │   ├── models/                 tables SQLAlchemy (user, event, guest, import Excel, product)
 │   │   ├── schemas/                schémas Pydantic (entrée / sortie)
 │   │   ├── services/               règles métier
 │   │   └── api/
@@ -154,6 +157,7 @@ Si l'adresse du site change, mettez `CORS_ORIGINS` à jour et redéployez l'API.
 | GET/POST | `/api/v1/events` | lister / créer un événement |
 | GET/PATCH/DELETE | `/api/v1/events/{id}` | lire / modifier / supprimer |
 | GET/POST | `/api/v1/events/{id}/guests?q=` | lister (avec recherche) / créer |
+| POST | `/api/v1/events/{id}/guests/import` | importer des réponses Excel |
 | PATCH/DELETE | `/api/v1/guests/{id}` | modifier / supprimer un invité |
 | GET/POST | `/api/v1/events/{id}/products?q=` | lister / créer un produit |
 | PATCH/DELETE | `/api/v1/products/{id}` | modifier / supprimer un produit |

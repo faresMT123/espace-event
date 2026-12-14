@@ -6,7 +6,13 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_user
 from app.db.session import get_db
 from app.models import User
-from app.schemas.guest import GuestCreate, GuestRead, GuestUpdate
+from app.schemas.guest import (
+    GuestCreate,
+    GuestImportRequest,
+    GuestImportResult,
+    GuestRead,
+    GuestUpdate,
+)
 from app.services.guest_service import GuestService
 
 router = APIRouter(tags=["guests"])
@@ -42,6 +48,24 @@ def create_guest(
 ) -> GuestRead:
     try:
         return GuestService.create(db, event_id, current_user.id, payload)
+    except LookupError as error:
+        raise _not_found(error) from error
+
+
+@router.post(
+    "/events/{event_id}/guests/import",
+    response_model=GuestImportResult,
+    status_code=status.HTTP_201_CREATED,
+)
+def import_guests(
+    event_id: str,
+    payload: GuestImportRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> GuestImportResult:
+    try:
+        imported_count = GuestService.import_rows(db, event_id, current_user.id, payload)
+        return GuestImportResult(imported_count=imported_count)
     except LookupError as error:
         raise _not_found(error) from error
 

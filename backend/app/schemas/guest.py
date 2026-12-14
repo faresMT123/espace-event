@@ -49,9 +49,33 @@ class GuestUpdate(BaseModel):
         return _clean(value)
 
 
+class GuestImportCell(BaseModel):
+    header: str = Field(max_length=512)
+    value: str | None = Field(default=None, max_length=32767)
+
+
 class GuestRead(GuestBase):
     model_config = ConfigDict(from_attributes=True)
 
     id: str
     event_id: str
     created_at: datetime
+    source_data: list[GuestImportCell] | None = None
+
+
+class GuestImportRow(BaseModel):
+    first_name: str | None = Field(default=None, max_length=120)
+    last_name: str | None = Field(default=None, max_length=120)
+    email: str | None = Field(default=None, max_length=255)
+    phone: str | None = Field(default=None, max_length=40)
+    company: str | None = Field(default=None, max_length=160)
+    job_title: str | None = Field(default=None, max_length=160)
+    source_data: list[GuestImportCell] = Field(min_length=1, max_length=100)
+
+
+class GuestImportRequest(BaseModel):
+    rows: list[GuestImportRow] = Field(min_length=1, max_length=2000)
+
+
+class GuestImportResult(BaseModel):
+    imported_count: int

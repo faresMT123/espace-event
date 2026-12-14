@@ -4,7 +4,7 @@ from datetime import datetime
 from enum import Enum
 from uuid import uuid4
 
-from sqlalchemy import DateTime, ForeignKey, String
+from sqlalchemy import DateTime, ForeignKey, JSON, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -35,3 +35,21 @@ class Guest(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     event = relationship("Event", back_populates="guests")
+    import_data: Mapped["GuestImportData | None"] = relationship(
+        back_populates="guest", cascade="all, delete-orphan", uselist=False
+    )
+
+    @property
+    def source_data(self) -> list[dict[str, str | None]] | None:
+        return self.import_data.cells if self.import_data else None
+
+
+class GuestImportData(Base):
+    __tablename__ = "guest_import_data"
+
+    guest_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("guests.id", ondelete="CASCADE"), primary_key=True
+    )
+    cells: Mapped[list[dict[str, str | None]]] = mapped_column(JSON, nullable=False)
+
+    guest: Mapped[Guest] = relationship(back_populates="import_data")

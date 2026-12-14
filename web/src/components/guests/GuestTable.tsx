@@ -3,7 +3,7 @@ import { Mail, Pencil, Phone, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { StatusSelector } from "@/components/ui/StatusSelector";
 import { guestName, initials } from "@/lib/format";
-import type { Guest, GuestStatus } from "@/types";
+import type { Guest, GuestSourceCell, GuestStatus } from "@/types";
 
 interface GuestTableProps {
   guests: Guest[];
@@ -11,6 +11,25 @@ interface GuestTableProps {
   onEdit: (guest: Guest) => void;
   onDelete: (guest: Guest) => void;
   onStatusChange: (guest: Guest, status: GuestStatus) => void;
+}
+
+function SourceDataDetails({ cells }: { cells: GuestSourceCell[] | null }) {
+  if (!cells?.length) return null;
+  return (
+    <details className="mt-1 text-xs">
+      <summary className="w-fit cursor-pointer font-medium text-brand-600 hover:text-brand-700">
+        Données originales Excel
+      </summary>
+      <dl className="mt-2 grid gap-x-3 gap-y-1 rounded-lg bg-slate-50 p-2 sm:grid-cols-2">
+        {cells.map((cell, index) => (
+          <div key={`${cell.header}-${index}`} className="min-w-0">
+            <dt className="font-semibold text-slate-500">{cell.header || "Colonne sans titre"}</dt>
+            <dd className="whitespace-pre-wrap break-words text-slate-700">{cell.value ?? ""}</dd>
+          </div>
+        ))}
+      </dl>
+    </details>
+  );
 }
 
 export function GuestTable({ guests, busyId, onEdit, onDelete, onStatusChange }: GuestTableProps) {
@@ -42,6 +61,7 @@ export function GuestTable({ guests, busyId, onEdit, onDelete, onStatusChange }:
                       <p className="truncate text-xs text-slate-400">
                         {guest.company || guest.job_title || "Aucune information"}
                       </p>
+                      <SourceDataDetails cells={guest.source_data} />
                     </div>
                   </div>
                 </td>
@@ -108,6 +128,7 @@ export function GuestTable({ guests, busyId, onEdit, onDelete, onStatusChange }:
                   <p className="truncate text-xs text-slate-500">
                     {[guest.job_title, guest.company].filter(Boolean).join(" · ") || "Aucune information"}
                   </p>
+                  <SourceDataDetails cells={guest.source_data} />
                 </div>
               </div>
               <div className="flex shrink-0 gap-0.5">

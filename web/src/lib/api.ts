@@ -2,6 +2,7 @@ import type {
   EventItem,
   EventPayload,
   Guest,
+  GuestImportRow,
   GuestPayload,
   Product,
   ProductPayload,
@@ -92,6 +93,11 @@ export const api = {
       request<Guest>(`/events/${eventId}/guests`, {
         method: "POST",
         body: JSON.stringify(payload),
+      }),
+    import: (eventId: string, rows: GuestImportRow[]) =>
+      request<{ imported_count: number }>(`/events/${eventId}/guests/import`, {
+        method: "POST",
+        body: JSON.stringify({ rows }),
       }),
     update: (id: string, payload: GuestPayload) =>
       request<Guest>(`/guests/${id}`, { method: "PATCH", body: JSON.stringify(payload) }),

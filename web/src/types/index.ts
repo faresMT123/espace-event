@@ -31,6 +31,22 @@ export interface Guest {
   job_title: string | null;
   status: GuestStatus;
   created_at: string;
+  source_data: GuestSourceCell[] | null;
+}
+
+export interface GuestSourceCell {
+  header: string;
+  value: string | null;
+}
+
+export interface GuestImportRow {
+  first_name: string | null;
+  last_name: string | null;
+  email: string | null;
+  phone: string | null;
+  company: string | null;
+  job_title: string | null;
+  source_data: GuestSourceCell[];
 }
 
 export interface Product {
