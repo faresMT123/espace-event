@@ -55,11 +55,13 @@ export interface Product {
   name: string;
   quantity: number;
   company: string | null;
+  description: string | null;
+  price: number | null;
   status: ProductStatus;
   created_at: string;
 }
 
-export type ProductStatus = "delivered" | "in_progress";
+export type ProductStatus = "discussion" | "in_progress" | "production_done" | "delivered";
 
 export interface EventPayload {
   name: string;
@@ -82,5 +84,7 @@ export interface ProductPayload {
   name: string;
   quantity: number;
   company?: string | null;
+  description?: string | null;
+  price?: number | null;
   status?: ProductStatus;
 }

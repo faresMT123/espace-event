@@ -1,12 +1,25 @@
 import { CalendarHeart, LogOut } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 import { Button } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/Modal";
 import { useAuth } from "@/context/AuthContext";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { user, signOut, mode } = useAuth();
+  const [logoutOpen, setLogoutOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+
+  const confirmSignOut = async () => {
+    setSigningOut(true);
+    try {
+      await signOut();
+    } finally {
+      setSigningOut(false);
+      setLogoutOpen(false);
+    }
+  };
 
   const label = user?.full_name?.trim() || user?.email?.split("@")[0] || "Compte";
   const avatar = label.slice(0, 2).toUpperCase();
@@ -40,9 +53,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               size="icon"
               aria-label="Se déconnecter"
               title="Se déconnecter"
-              onClick={() => {
-                void signOut();
-              }}
+              onClick={() => setLogoutOpen(true)}
             >
               <LogOut className="h-4 w-4" />
             </Button>
@@ -57,6 +68,16 @@ export function AppShell({ children }: { children: ReactNode }) {
           Espace Événement · {mode === "firebase" ? "Authentification Firebase" : "Authentification locale"}
         </p>
       </footer>
+
+      <ConfirmDialog
+        open={logoutOpen}
+        title="Se déconnecter ?"
+        message="Vous allez quitter votre compte. Vous devrez vous reconnecter pour retrouver vos événements."
+        confirmLabel="Se déconnecter"
+        loading={signingOut}
+        onClose={() => setLogoutOpen(false)}
+        onConfirm={() => void confirmSignOut()}
+      />
     </div>
   );
 }

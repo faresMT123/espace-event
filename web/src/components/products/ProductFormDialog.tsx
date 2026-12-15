@@ -1,9 +1,10 @@
 import { useEffect, useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/Button";
-import { FormError, Input } from "@/components/ui/Field";
+import { FormError, Input, Textarea } from "@/components/ui/Field";
 import { Modal } from "@/components/ui/Modal";
-import type { Product, ProductPayload } from "@/types";
+import { PRODUCT_STATUSES, productStatusMeta } from "@/lib/productStatus";
+import type { Product, ProductPayload, ProductStatus } from "@/types";
 
 interface ProductFormDialogProps {
   open: boolean;
@@ -18,6 +19,9 @@ export function ProductFormDialog({ open, product, saving, error, onClose, onSub
   const [name, setName] = useState("");
   const [quantity, setQuantity] = useState("1");
   const [company, setCompany] = useState("");
+  const [description, setDescription] = useState("");
+  const [price, setPrice] = useState("");
+  const [status, setStatus] = useState<ProductStatus>("discussion");
   const [localError, setLocalError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -25,6 +29,9 @@ export function ProductFormDialog({ open, product, saving, error, onClose, onSub
     setName(product?.name ?? "");
     setQuantity(String(product?.quantity ?? 1));
     setCompany(product?.company ?? "");
+    setDescription(product?.description ?? "");
+    setPrice(product?.price != null ? String(product.price) : "");
+    setStatus(product?.status ?? "discussion");
     setLocalError(null);
   }, [open, product]);
 
@@ -39,11 +46,23 @@ export function ProductFormDialog({ open, product, saving, error, onClose, onSub
       setLocalError("La quantité doit être un nombre positif.");
       return;
     }
+    let parsedPrice: number | null = null;
+    const trimmedPrice = price.trim().replace(",", ".");
+    if (trimmedPrice !== "") {
+      parsedPrice = Number(trimmedPrice);
+      if (!Number.isFinite(parsedPrice) || parsedPrice < 0) {
+        setLocalError("Le prix doit être un nombre positif.");
+        return;
+      }
+    }
     setLocalError(null);
     onSubmit({
       name: name.trim(),
       quantity: parsedQuantity,
       company: company.trim() ? company.trim() : null,
+      description: description.trim() ? description.trim() : null,
+      price: parsedPrice,
+      status,
     });
   };
 
@@ -51,7 +70,7 @@ export function ProductFormDialog({ open, product, saving, error, onClose, onSub
     <Modal
       open={open}
       title={product ? "Modifier le produit" : "Nouveau produit"}
-      description="Nom, quantité et société du produit."
+      description="Nom, quantité, prix, société, description et étape du produit."
       onClose={onClose}
       footer={
         <>
@@ -85,13 +104,48 @@ export function ProductFormDialog({ open, product, saving, error, onClose, onSub
             onChange={(event) => setQuantity(event.target.value)}
           />
           <Input
-            label="Société du produit"
+            label="Prix (DT)"
             optional
-            value={company}
-            onChange={(event) => setCompany(event.target.value)}
-            placeholder="Location Fête"
+            type="number"
+            min={0}
+            step="0.01"
+            inputMode="decimal"
+            value={price}
+            onChange={(event) => setPrice(event.target.value)}
+            placeholder="0"
           />
         </div>
+        <Input
+          label="Société du produit"
+          optional
+          value={company}
+          onChange={(event) => setCompany(event.target.value)}
+          placeholder="Location Fête"
+        />
+        <div>
+          <label htmlFor="product-status" className="field-label">
+            Étape
+          </label>
+          <select
+            id="product-status"
+            value={status}
+            onChange={(event) => setStatus(event.target.value as ProductStatus)}
+            className="input"
+          >
+            {PRODUCT_STATUSES.map((option) => (
+              <option key={option} value={option}>
+                {productStatusMeta[option].label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <Textarea
+          label="Description ou note"
+          optional
+          value={description}
+          onChange={(event) => setDescription(event.target.value)}
+          placeholder="Couleur, dimensions, remarques…"
+        />
         <FormError>{localError ?? error}</FormError>
       </form>
     </Modal>

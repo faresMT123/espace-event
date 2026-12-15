@@ -1,8 +1,8 @@
 import { Package, PackagePlus, Plus, Search, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
+import { ProductBoard } from "@/components/products/ProductBoard";
 import { ProductFormDialog } from "@/components/products/ProductFormDialog";
-import { ProductTable } from "@/components/products/ProductTable";
 import { Button } from "@/components/ui/Button";
 import { EmptyState, ErrorBanner, LoadingBlock } from "@/components/ui/Feedback";
 import { ConfirmDialog } from "@/components/ui/Modal";
@@ -188,7 +188,7 @@ export function ProductManager({ eventId, onChanged }: ProductManagerProps) {
           }
         />
       ) : (
-        <ProductTable
+        <ProductBoard
           products={products}
           onEdit={openEdit}
           onDelete={setPendingDelete}

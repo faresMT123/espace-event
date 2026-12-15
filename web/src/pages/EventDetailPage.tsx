@@ -10,7 +10,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import { EventFormDialog } from "@/components/events/EventFormDialog";
 import { GuestManager } from "@/components/guests/GuestManager";
@@ -27,7 +27,11 @@ import type { EventItem, EventPayload } from "@/types";
 export function EventDetailPage() {
   const { eventId = "" } = useParams();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { notify } = useToast();
+
+  // Each list (guests, products) has its own view.
+  const tab = searchParams.get("onglet") === "produits" ? "produits" : "invites";
 
   const [event, setEvent] = useState<EventItem | null>(null);
   const [loading, setLoading] = useState(true);
@@ -197,9 +201,51 @@ export function EventDetailPage() {
         ))}
       </div>
 
-      <div className="mt-6 space-y-6">
-        <GuestManager eventId={event.id} onChanged={refreshCounters} />
-        <ProductManager eventId={event.id} onChanged={refreshCounters} />
+      <div className="mt-6">
+        <div
+          role="tablist"
+          aria-label="Sections de l'événement"
+          className="flex w-full rounded-xl border border-slate-200 bg-white p-1 shadow-sm sm:inline-flex sm:w-auto"
+        >
+          {[
+            { id: "invites", label: "Invités", count: event.guest_count, icon: Users },
+            { id: "produits", label: "Produits", count: event.product_count, icon: Package },
+          ].map(({ id, label, count, icon: Icon }) => {
+            const active = tab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setSearchParams(id === "invites" ? {} : { onglet: id }, { replace: true })}
+                className={`inline-flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition sm:flex-none ${
+                  active
+                    ? "bg-brand-600 text-white shadow-sm"
+                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                {label}
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold ${
+                    active ? "bg-white/20 text-white" : "bg-slate-100 text-slate-500"
+                  }`}
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-4" role="tabpanel">
+          {tab === "invites" ? (
+            <GuestManager eventId={event.id} onChanged={refreshCounters} />
+          ) : (
+            <ProductManager eventId={event.id} onChanged={refreshCounters} />
+          )}
+        </div>
       </div>
 
       <EventFormDialog

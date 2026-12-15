@@ -34,6 +34,14 @@ export function daysUntil(value: string | null): string {
   return `Il y a ${Math.abs(diff)} jour${Math.abs(diff) > 1 ? "s" : ""}`;
 }
 
+export function formatPrice(value: number): string {
+  const amount = new Intl.NumberFormat("fr-FR", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  }).format(value);
+  return `${amount} DT`;
+}
+
 export function initials(first?: string | null, last?: string | null): string {
   const value = `${first ?? ""} ${last ?? ""}`.trim();
   if (!value) return "?";

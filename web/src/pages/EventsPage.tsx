@@ -1,4 +1,4 @@
-import { CalendarPlus, Package, Sparkles, Users } from "lucide-react";
+import { CalendarPlus, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import { EventCard } from "@/components/events/EventCard";
@@ -78,9 +78,6 @@ export function EventsPage() {
     }
   };
 
-  const totalGuests = events.reduce((sum, item) => sum + item.guest_count, 0);
-  const totalProducts = events.reduce((sum, item) => sum + item.product_count, 0);
-
   return (
     <AppShell>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -109,22 +106,16 @@ export function EventsPage() {
         </Button>
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {[
-          { label: "Événements", value: events.length, icon: CalendarPlus, tone: "text-brand-600 bg-brand-50" },
-          { label: "Invités au total", value: totalGuests, icon: Users, tone: "text-emerald-600 bg-emerald-50" },
-          { label: "Produits au total", value: totalProducts, icon: Package, tone: "text-amber-600 bg-amber-50" },
-        ].map(({ label, value, icon: Icon, tone }) => (
-          <div key={label} className="card flex items-center gap-3 p-4">
-            <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${tone}`}>
-              <Icon className="h-5 w-5" />
-            </span>
-            <div>
-              <p className="text-xl font-extrabold leading-none text-slate-900">{value}</p>
-              <p className="mt-1 text-xs font-medium text-slate-500">{label}</p>
-            </div>
+      <div className="mt-6 grid grid-cols-1 gap-3">
+        <div className="card flex items-center gap-3 p-4">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+            <CalendarPlus className="h-5 w-5" />
+          </span>
+          <div>
+            <p className="text-xl font-extrabold leading-none text-slate-900">{events.length}</p>
+            <p className="mt-1 text-xs font-medium text-slate-500">Événements</p>
           </div>
-        ))}
+        </div>
       </div>
 
       <div className="mt-6">
