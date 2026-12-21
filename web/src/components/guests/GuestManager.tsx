@@ -1,4 +1,4 @@
-import { FileSpreadsheet, Plus, Search, UserPlus, Users, X } from "lucide-react";
+import { FileDown, FileSpreadsheet, FileText, Plus, Search, UserPlus, Users, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import { GuestFormDialog } from "@/components/guests/GuestFormDialog";
@@ -10,15 +10,17 @@ import { ConfirmDialog } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { api } from "@/lib/api";
+import { exportGuestsToExcel, exportGuestsToPdf } from "@/lib/export";
 import { guestName } from "@/lib/format";
 import type { Guest, GuestPayload, GuestStatus } from "@/types";
 
 interface GuestManagerProps {
   eventId: string;
+  eventName: string;
   onChanged: () => void;
 }
 
-export function GuestManager({ eventId, onChanged }: GuestManagerProps) {
+export function GuestManager({ eventId, eventName, onChanged }: GuestManagerProps) {
   const { notify } = useToast();
 
   const [guests, setGuests] = useState<Guest[]>([]);
@@ -117,6 +119,14 @@ export function GuestManager({ eventId, onChanged }: GuestManagerProps) {
     }
   };
 
+  const exportPdf = async () => {
+    try {
+      await exportGuestsToPdf(eventName, guests);
+    } catch {
+      notify("Export PDF impossible.", "error");
+    }
+  };
+
   const filtered = debouncedSearch.trim().length > 0;
 
   return (
@@ -132,7 +142,29 @@ export function GuestManager({ eventId, onChanged }: GuestManagerProps) {
             {filtered ? " trouvé(s)" : ""} · tous les champs sont facultatifs
           </p>
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+          <div className="flex gap-2">
+            <Button
+              variant="secondary"
+              onClick={() => exportGuestsToExcel(eventName, guests)}
+              size="sm"
+              disabled={guests.length === 0}
+              className="flex-1 sm:flex-none"
+            >
+              <FileDown className="h-4 w-4" />
+              Exporter Excel
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => void exportPdf()}
+              size="sm"
+              disabled={guests.length === 0}
+              className="flex-1 sm:flex-none"
+            >
+              <FileText className="h-4 w-4" />
+              Exporter PDF
+            </Button>
+          </div>
           <Button
             variant="secondary"
             onClick={() => setImportOpen(true)}

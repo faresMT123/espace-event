@@ -1,4 +1,4 @@
-import { Package, PackagePlus, Plus, Search, X } from "lucide-react";
+import { FileDown, FileText, Package, PackagePlus, Plus, Search, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import { ProductBoard } from "@/components/products/ProductBoard";
@@ -9,14 +9,16 @@ import { ConfirmDialog } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { api } from "@/lib/api";
+import { exportProductsToExcel, exportProductsToPdf } from "@/lib/export";
 import type { Product, ProductPayload, ProductStatus } from "@/types";
 
 interface ProductManagerProps {
   eventId: string;
+  eventName: string;
   onChanged: () => void;
 }
 
-export function ProductManager({ eventId, onChanged }: ProductManagerProps) {
+export function ProductManager({ eventId, eventName, onChanged }: ProductManagerProps) {
   const { notify } = useToast();
 
   const [products, setProducts] = useState<Product[]>([]);
@@ -113,6 +115,14 @@ export function ProductManager({ eventId, onChanged }: ProductManagerProps) {
     }
   };
 
+  const exportPdf = async () => {
+    try {
+      await exportProductsToPdf(eventName, products);
+    } catch {
+      notify("Export PDF impossible.", "error");
+    }
+  };
+
   const totalQuantity = products.reduce((sum, product) => sum + product.quantity, 0);
   const filtered = debouncedSearch.trim().length > 0;
 
@@ -129,10 +139,34 @@ export function ProductManager({ eventId, onChanged }: ProductManagerProps) {
             {totalQuantity > 1 ? "s" : ""} au total
           </p>
         </div>
-        <Button onClick={openCreate} size="sm" variant="secondary" className="w-full sm:w-auto">
-          <PackagePlus className="h-4 w-4" />
-          Ajouter un produit
-        </Button>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="flex gap-2">
+            <Button
+              onClick={() => exportProductsToExcel(eventName, products)}
+              size="sm"
+              variant="secondary"
+              disabled={products.length === 0}
+              className="flex-1 sm:flex-none"
+            >
+              <FileDown className="h-4 w-4" />
+              Exporter Excel
+            </Button>
+            <Button
+              onClick={() => void exportPdf()}
+              size="sm"
+              variant="secondary"
+              disabled={products.length === 0}
+              className="flex-1 sm:flex-none"
+            >
+              <FileText className="h-4 w-4" />
+              Exporter PDF
+            </Button>
+          </div>
+          <Button onClick={openCreate} size="sm" variant="secondary" className="w-full sm:w-auto">
+            <PackagePlus className="h-4 w-4" />
+            Ajouter un produit
+          </Button>
+        </div>
       </div>
 
       <div className="border-b border-slate-100 p-4 sm:p-5">

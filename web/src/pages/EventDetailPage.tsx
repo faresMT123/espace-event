@@ -241,9 +241,9 @@ export function EventDetailPage() {
 
         <div className="mt-4" role="tabpanel">
           {tab === "invites" ? (
-            <GuestManager eventId={event.id} onChanged={refreshCounters} />
+            <GuestManager eventId={event.id} eventName={event.name} onChanged={refreshCounters} />
           ) : (
-            <ProductManager eventId={event.id} onChanged={refreshCounters} />
+            <ProductManager eventId={event.id} eventName={event.name} onChanged={refreshCounters} />
           )}
         </div>
       </div>
